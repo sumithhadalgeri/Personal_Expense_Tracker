@@ -1,0 +1,6 @@
+{
+  "name": "Personal Expense Tracker",
+  "description": "Three-tier personal expense tracker with a React and Tailwind CSS frontend, Python Flask REST API backend, and SQLite database via SQLAlchemy.",
+  "requestFramePermissions": [],
+  "majorCapabilities": []
+}

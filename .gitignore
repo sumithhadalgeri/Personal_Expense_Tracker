@@ -1,0 +1,26 @@
+# Python / Flask
+venv/
+.venv/
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Database
+*.db
+*.sqlite
+*.sqlite3
+
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# Node / Frontend
+node_modules/
+dist/
+build/
+coverage/
+
+# OS & Logs
+.DS_Store
+*.log
