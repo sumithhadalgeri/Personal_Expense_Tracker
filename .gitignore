@@ -20,6 +20,7 @@ node_modules/
 dist/
 build/
 coverage/
+*.tsbuildinfo
 
 # OS & Logs
 .DS_Store

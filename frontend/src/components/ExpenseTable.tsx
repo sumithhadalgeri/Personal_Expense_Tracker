@@ -1,18 +1,21 @@
 import { useState } from 'react';
 import { Pencil, Plus, RotateCcw, Trash2 } from 'lucide-react';
-import type { Category, Expense } from '../types';
+import type { Category, Expense, ExpenseScope } from '../types';
 
 interface ExpenseTableProps {
   expenses: Expense[];
   categories: Category[];
   selectedMonth: string;
   selectedCategoryId: string;
+  isAdmin: boolean;
+  scope: ExpenseScope;
   editingExpenseId: number | null;
   deletingId: number | null;
   loading: boolean;
   error: string | null;
   onMonthChange: (month: string) => void;
   onCategoryChange: (categoryId: string) => void;
+  onScopeChange: (scope: ExpenseScope) => void;
   onResetFilters: () => void;
   onEdit: (expense: Expense) => void;
   onDelete: (id: number) => Promise<void>;
@@ -39,12 +42,15 @@ export function ExpenseTable({
   categories,
   selectedMonth,
   selectedCategoryId,
+  isAdmin,
+  scope,
   editingExpenseId,
   deletingId,
   loading,
   error,
   onMonthChange,
   onCategoryChange,
+  onScopeChange,
   onResetFilters,
   onEdit,
   onDelete,
@@ -54,6 +60,7 @@ export function ExpenseTable({
   const [confirmDeleteId, setConfirmDeleteId] = useState<number | null>(null);
   const hasFilters = Boolean(selectedMonth || selectedCategoryId);
   const currentMonth = getCurrentMonthString();
+  const showOwnerColumn = isAdmin && scope === 'all';
 
   return (
     <section
@@ -72,6 +79,38 @@ export function ExpenseTable({
         </div>
 
         <div className="flex flex-wrap items-end gap-3">
+          {isAdmin && (
+            <div>
+              <span className="block text-xs font-medium text-slate-600 mb-1">
+                Scope
+              </span>
+              <div className="inline-flex items-center gap-1 p-0.5 bg-slate-100 rounded-lg">
+                <button
+                  type="button"
+                  onClick={() => onScopeChange('mine')}
+                  className={`px-2.5 py-1 text-xs font-medium rounded-md transition-colors whitespace-nowrap ${
+                    scope === 'mine'
+                      ? 'bg-white text-slate-900 shadow-sm'
+                      : 'text-slate-600 hover:text-slate-900'
+                  }`}
+                >
+                  My Expenses
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onScopeChange('all')}
+                  className={`px-2.5 py-1 text-xs font-medium rounded-md transition-colors whitespace-nowrap ${
+                    scope === 'all'
+                      ? 'bg-white text-slate-900 shadow-sm'
+                      : 'text-slate-600 hover:text-slate-900'
+                  }`}
+                >
+                  All Users
+                </button>
+              </div>
+            </div>
+          )}
+
           <div>
             <label htmlFor="filter-month" className="block text-xs font-medium text-slate-600 mb-1">
               Month
@@ -194,6 +233,11 @@ export function ExpenseTable({
                 <th scope="col" className="py-2.5 px-3">
                   Expense
                 </th>
+                {showOwnerColumn && (
+                  <th scope="col" className="py-2.5 px-3 whitespace-nowrap">
+                    Owner
+                  </th>
+                )}
                 <th scope="col" className="py-2.5 px-3 whitespace-nowrap">
                   Category
                 </th>
@@ -230,6 +274,15 @@ export function ExpenseTable({
                         </div>
                       )}
                     </td>
+
+                    {showOwnerColumn && (
+                      <td className="py-3 px-3 align-top text-xs text-slate-600 whitespace-nowrap">
+                        <div>{expense.owner_name ?? 'Unknown'}</div>
+                        {expense.owner_email && (
+                          <div className="text-[11px] text-slate-400">{expense.owner_email}</div>
+                        )}
+                      </td>
+                    )}
 
                     <td className="py-3 px-3 align-top text-xs text-slate-600 whitespace-nowrap">
                       {expense.category ?? 'Uncategorized'}
