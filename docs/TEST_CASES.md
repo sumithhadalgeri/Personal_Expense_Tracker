@@ -133,3 +133,5 @@ FAIL-07	Standard user attempts admin action	user sends GET /api/expenses?scope=a
 FAIL-08	Delete category that has expenses	Admin sends DELETE /api/categories/<id> while expenses still reference that category	Rejected — API returns 409 Conflict ("Cannot delete a category that still has recorded expenses.").
 FAIL-09	Demote the sole remaining admin	Sole admin sends PATCH /api/admin/users/<self_id>/role with {"role": "user"}	Rejected — API returns 400 Bad Request ("Cannot demote the only remaining administrator account.").
 FAIL-10	Second admin bootstrap attempt	POST /api/auth/bootstrap-admin when an admin account already exists	Rejected — API returns 409 Conflict ("An administrator account already exists...").
+
+
