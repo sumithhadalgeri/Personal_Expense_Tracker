@@ -30,7 +30,7 @@ flowchart LR
 | **4** | **DB Backup** | `mysqldump` `expenses_db` → restore into separate `expenses_test_restore` → `DELETE` rows to simulate loss | `expenses_test_restore.expenses` dropped to `0` rows (production untouched) | Re-import dump → compare `COUNT(*)` (`prod` vs `restored`) → `DROP DATABASE expenses_test_restore` |
 | **5** | **Bash Script** | Built `~/health_check.sh` (`expense-api`, `nginx`, `mysql`, `:5000`, `df`, `free`); tested typo copy (`expense_api_typo`, `:5999`) | `bash -x` flagged `[FAIL] expense_api_typo is NOT active` & `HTTP 000` | Fixed typos, verified `[OK]` across all checks, deleted test copy |
 | **6** | **Arch Docs** | Audited `docs/AWS_DEPLOYMENT_ARCHITECTURE.md` against live state | Gap: old docs still listed SSH `22/TCP` and lacked `ec2-ssm-role`, CWAgent & `600` `.env` | Updated `docs/AWS_DEPLOYMENT_ARCHITECTURE.md` to match live hardened setup |
-| **7** | **Recovery Docs** | Cross-checked `docs/OPERATIONS_TROUBLESHOOTING_LAB.md` recovery steps against controlled failures | Ensure `;` used after `systemctl status` and `nginx -t` before `reload` | Keep both guides synced in `docs/` and pushed to GitHub |
+| **7** | **Recovery Docs** | Tested documented `stop -> status -> start -> health_check.sh` recovery steps against live `expense-api` | **Real gap found:** running `health_check.sh` immediately after `systemctl start` gave `HTTP 000` while Gunicorn booted | Added `sleep 3` before health checks, `;` after `systemctl status`, and `nginx -t` before `reload` in docs |
 
 ---
 

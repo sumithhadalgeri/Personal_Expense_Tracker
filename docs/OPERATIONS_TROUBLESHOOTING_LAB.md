@@ -47,13 +47,13 @@ flowchart TD
 
 ## 4. 8-Task Lab Matrix (Break → Notice → Fix)
 
-> **CLI Tip:** Use **`;`** (not `&&`) when inspecting stopped/failed services because `systemctl status` returns exit code `3`.
+> **CLI Tips:** Use **`;`** (not `&&`) when inspecting stopped/failed services (`systemctl status` returns exit code `3`). After `systemctl start/restart expense-api`, wait **`sleep 3`** before running `~/health_check.sh` or `curl`—Gunicorn needs ~1–2s to boot Flask/SQLAlchemy and bind port `5000` (otherwise you'll briefly see `HTTP 000`).
 
 | Task | Topic | Controlled Fault | Error & Log Clues (What to Notice) | Fix & Verify Command |
 | :---: | :--- | :--- | :--- | :--- |
 | **1** | **App & DB** | `.env` DB set to `wrong_db` | **`502`** (Gunicorn crashes on startup in `create_app()`) · `journalctl -u expense-api`: `Unknown database 'wrong_db'` | Restore `.env` + `sudo systemctl restart expense-api` |
 | **2** | **Linux Perms** | `chmod 700 /var/www/expense-tracker` | **`403`/`500`** on `/` · `nginx/error.log`: `(13: Permission denied)` (`ubuntu` stays `750`, web root needs `755`) | `sudo chmod 755 /var/www/expense-tracker` |
-| **3** | **Services** | `systemctl stop expense-api` | **`502 Bad Gateway`** · `Active: inactive (dead)` · Port `5000` missing in `ss -tulpn` | `sudo systemctl start expense-api` |
+| **3** | **Services** | `systemctl stop expense-api` | **`502 Bad Gateway`** · `Active: inactive (dead)` · Port `5000` missing in `ss -tulpn` | `sudo systemctl start expense-api && sleep 3 && ~/health_check.sh` |
 | **4** | **Auto-Start** | Bad `ExecStart` (`gunicorn_broken`) | **`status=203/EXEC`** (`No such file or directory`) in `journalctl` · Tested survival with `sudo reboot` | Fix unit + `daemon-reload` + `systemctl enable expense-api` |
 | **5** | **Nginx Proxy** | `proxy_pass` changed to `:5999` | `nginx -t` passes syntax, `/` works, `/api` gives **`502`** · `error.log`: `Connection refused ... 127.0.0.1:5999` | Restore `:5000` + `sudo nginx -t && sudo systemctl reload nginx` |
 | **6** | **App Logs** | `systemctl stop mysql` (live API) | API returns sanitized **`500 JSON`** · `journalctl -u expense-api` logs Python traceback (`Can't connect to MySQL`) | `sudo systemctl start mysql` |
